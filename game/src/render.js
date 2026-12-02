@@ -40,13 +40,17 @@ export function lightBothMeanings(pair) {
   el("example-b").hidden = false;
 }
 
-export function paintAnswer(letters, wordLength, solved) {
+export function paintAnswer(letters, wordLength, solved, onSlot) {
   const row = el("answer-row");
   row.innerHTML = "";
   for (let i = 0; i < wordLength; i++) {
-    const slot = document.createElement("div");
-    slot.className = "slot" + (letters[i] ? "" : " empty") + (solved ? " solved" : "");
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "slot" + (letters[i] ? " filled" : " empty") + (solved ? " solved" : "");
     slot.textContent = letters[i] ?? "·";
+    slot.disabled = !letters[i] || solved;
+    slot.title = letters[i] && !solved ? "Click to take this letter back" : "";
+    slot.addEventListener("click", () => onSlot(i));
     row.appendChild(slot);
   }
 }

@@ -123,7 +123,12 @@ function paintHeader(chapterName) {
 
 function refresh() {
   paint.paintHud(state);
-  paint.paintAnswer(state.picked.map((id) => state.tray[id].letter), state.pair[0].length, state.locked);
+  paint.paintAnswer(
+    state.picked.map((id) => state.tray[id].letter),
+    state.pair[0].length,
+    state.locked,
+    removePickAt,
+  );
   paint.paintTray(state.tray, pickTile);
   paint.paintControls({
     locked: state.locked,
@@ -142,6 +147,14 @@ function pickTile(id) {
   blip([520], 0);
   refresh();
   if (state.picked.length === state.pair[0].length) checkWord();
+}
+
+// Clicking a filled slot takes that one letter back to the tray.
+function removePickAt(index) {
+  if (state.locked || index >= state.picked.length) return;
+  state.tray[state.picked[index]].used = false;
+  state.picked.splice(index, 1);
+  refresh();
 }
 
 function unpickLast() {
@@ -177,9 +190,19 @@ function checkWord() {
     state.solved++;
     state.attempted++;
     state.locked = true;
+    // In the sprint a solve buys time back, so a hot streak keeps the run alive.
+    let timeBonus = "";
+    if (state.mode === "timed") {
+      state.secondsLeft = Math.min(TIMED_SECONDS, state.secondsLeft + 2);
+      paint.paintClock(state.secondsLeft, formatClock(state.secondsLeft));
+      timeBonus = " · +2s";
+    }
+    const milestone = state.streak === 5 ? " — five in a row!"
+      : state.streak === 8 ? " — eight straight, unstoppable!"
+      : "";
     paint.lightBothMeanings(state.pair);
     paint.paintFeedback(
-      `${word} means both. +${points} points${state.streak > 1 ? ` · streak ×${state.streak}` : ""}`,
+      `${word} means both. +${points} points${state.streak > 1 ? ` · streak ×${state.streak}` : ""}${timeBonus}${milestone}`,
       "good",
     );
     blip([523, 659, 784]);
@@ -258,8 +281,10 @@ function finishRun() {
       paint.paintChapterList(CHAPTERS, state.chapterIndex, bestByChapter, (i) => startRun("chapters", i));
     }
     const hasNext = state.chapterIndex + 1 < CHAPTERS.length;
+    const stars = state.solved === state.runLength ? "★★★"
+      : state.solved >= state.runLength - 2 ? "★★☆" : "★☆☆";
     paint.paintSummary({
-      title: `${chapter.name} complete`,
+      title: `${chapter.name} complete ${stars}`,
       line: state.solved === state.runLength
         ? "Every pair solved — both meanings, every time."
         : `You found ${state.solved} of ${state.runLength} double meanings.`,
@@ -357,6 +382,11 @@ document.addEventListener("keydown", (event) => {
   } else if (event.key === "Enter") {
     if (state.locked && !state.finished) nextPair();
     else checkWord();
+  } else if (event.key === "?" || event.key === "h" || event.key === "H") {
+    // H asks for a hint — unless H itself is a tray letter the player wants.
+    const hTile = state.tray.find((t) => !t.used && t.letter === "H");
+    if (event.key === "?" || !hTile) takeHint();
+    else pickTile(hTile.id);
   } else if (/^[a-zA-Z]$/.test(event.key)) {
     const letter = event.key.toUpperCase();
     const tile = state.tray.find((t) => !t.used && t.letter === letter);
