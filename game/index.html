@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECOND MEANING — one word, two definitions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 4 a28 28 0 0 0 0 56 z" fill="#0e7c86"/>
+      <path d="M32 4 a28 28 0 0 1 0 56 z" fill="#e8a13a"/>
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#1d2733" stroke-width="3"/>
+    </svg>
+    <div class="masthead-text">
+      <h1>SECOND&nbsp;MEANING</h1>
+      <p class="tagline">One word. Two definitions. Find the word that means <em>both</em>.</p>
+    </div>
+    <div class="hud" aria-label="Score">
+      <div class="hud-cell"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div>
+      <div class="hud-cell"><span class="hud-label">Streak</span><span class="hud-value" id="hud-streak">×0</span></div>
+      <div class="hud-cell" id="hud-clock-cell" hidden><span class="hud-label">Time</span><span class="hud-value" id="hud-clock">1:30</span></div>
+      <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound">♪</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="Game mode">
+    <button type="button" data-mode="chapters" class="mode-tab is-active">Chapters · 72 pairs</button>
+    <button type="button" data-mode="timed" class="mode-tab">90-Second Sprint</button>
+    <button type="button" data-mode="daily" class="mode-tab">Daily Pair</button>
+  </nav>
+
+  <main class="layout">
+    <section class="board" aria-label="Puzzle">
+      <div class="board-top">
+        <span id="board-context">Chapter 1 · Everyday Life</span>
+        <span id="board-progress">Pair 1 of 12</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="meanings">
+        <article class="meaning meaning-a" id="meaning-a">
+          <span class="meaning-tag">Meaning A</span>
+          <p class="meaning-def" id="def-a"></p>
+          <p class="meaning-example" id="example-a" hidden></p>
+        </article>
+        <div class="meaning-join" aria-hidden="true">+</div>
+        <article class="meaning meaning-b" id="meaning-b">
+          <span class="meaning-tag">Meaning B</span>
+          <p class="meaning-def" id="def-b"></p>
+          <p class="meaning-example" id="example-b" hidden></p>
+        </article>
+      </div>
+
+      <div class="answer-row" id="answer-row" aria-label="Your word"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="tray" id="tray" aria-label="Letter tray"></div>
+
+      <div class="controls">
+        <button type="button" id="check-button" class="primary-button">Check word</button>
+        <button type="button" id="clear-button" class="plain-button">Clear</button>
+        <button type="button" id="hint-button" class="plain-button">Hint −15</button>
+        <button type="button" id="reveal-button" class="plain-button">Reveal −40</button>
+        <button type="button" id="next-button" class="primary-button" hidden>Next pair →</button>
+      </div>
+      <p class="keys-note">Type letters or click tiles · Backspace removes · Enter checks</p>
+    </section>
+
+    <aside class="side">
+      <section class="howto">
+        <h2>How to play</h2>
+        <ol>
+          <li>Read <strong>both</strong> definitions.</li>
+          <li>Build the <strong>one word</strong> that means both, from the letter tray.</li>
+          <li>Solve it and both meanings light up with an example each.</li>
+        </ol>
+        <p class="howto-example">“a contest” + “a stick that makes fire” = <strong>MATCH</strong></p>
+        <p class="howto-note">Hints cost points. A wrong word costs 10 and ends your streak. Longer streaks pay more.</p>
+      </section>
+      <section class="chapters" id="chapter-panel">
+        <h2>Chapters</h2>
+        <div class="chapter-list" id="chapter-list"></div>
+      </section>
+      <section class="summary" id="summary-panel" hidden>
+        <h2 id="summary-title">Chapter complete</h2>
+        <p class="summary-line" id="summary-line"></p>
+        <div class="summary-stats" id="summary-stats"></div>
+        <div class="summary-actions">
+          <button type="button" id="summary-primary" class="primary-button">Next chapter →</button>
+          <button type="button" id="summary-again" class="plain-button">Play again</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
